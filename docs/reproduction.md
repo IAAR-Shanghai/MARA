@@ -7,12 +7,13 @@ it uses `transformers==4.44`. The maintained branch uses Transformers 5.25.1.
 
 ## Separate checkout and environment
 
-From an existing clone, create a separate checkout at the preserved commit:
+Create a separate clone without tags at the preserved commit. The old version-number parser treats arbitrary
+annotated tags as release versions, so use `--no-tags` for this legacy checkout:
 
 ```sh
-git fetch origin --tags
-git worktree add --detach ../MARA-paper f4d51ffb6ce59588619fcd357a7852c71196f08b
+git clone --no-tags https://github.com/IAAR-Shanghai/MARA.git ../MARA-paper
 cd ../MARA-paper
+git checkout --detach f4d51ffb6ce59588619fcd357a7852c71196f08b
 python3.11 -m venv .venv-paper
 source .venv-paper/bin/activate
 python -m pip install --upgrade pip

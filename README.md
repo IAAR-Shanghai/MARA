@@ -61,6 +61,9 @@ These tests cover tiny scoring models, checkpoint loading, backward passes, gene
 isolation. Full 7B-model training, GPU memory use and comparisons with the paper's results still require validation
 on CUDA hardware before the upgrade is considered ready for release.
 
+For a bounded, single-GPU run with logs, memory measurements and an actor optimizer/save/reload check, see
+[low-cost validation](docs/validation.md).
+
 ## Quickstart
 
 ### Training
