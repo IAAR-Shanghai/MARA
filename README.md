@@ -58,8 +58,9 @@ HF_HUB_OFFLINE=1 python -m unittest discover -s tests -v
 ```
 
 These tests cover tiny scoring models, checkpoint loading, backward passes, generation and MARA candidate cache
-isolation. Full 7B-model training, GPU memory use and comparisons with the paper's results still require validation
-on CUDA hardware before the upgrade is considered ready for release.
+isolation. The completed low-cost CUDA checks and remaining limits are recorded in
+[validation-results.md](docs/validation-results.md). Full 7B-model training, GPU memory use and comparisons with
+the paper's results remain follow-up release validation.
 
 For a bounded, single-GPU run with logs, memory measurements and an actor optimizer/save/reload check, see
 [low-cost validation](docs/validation.md).

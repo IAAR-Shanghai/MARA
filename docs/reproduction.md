@@ -54,7 +54,8 @@ Run the offline CPU regression suite in the upgraded checkout:
 HF_HUB_OFFLINE=1 python -m unittest discover -s tests -v
 ```
 
-Before merging or releasing, validate on the intended CUDA hardware:
+The low-cost CPU/CUDA checks and their limits are recorded in [validation-results.md](validation-results.md).
+For full-model release validation, follow up on the intended CUDA hardware:
 
 - Load the Mistral policy and both Beaver reward/cost checkpoints used in the README.
 - Run MARA generation in serial and parallel modes with fixed inputs and seeds.
