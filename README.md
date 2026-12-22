@@ -32,14 +32,34 @@ TL;DR: **MARA** (Micro token-level Accept-Reject Alignment) simplifies the align
 
 ## Dependencies
 
-The required dependencies and their versions can be found in the [`requirements.txt`](requirements.txt). The main
-packages are `pytorch`, `transformers` and `ray`.
+Use **Python 3.11** for the maintained environment. The required dependencies and their versions can be found in
+[`requirements.txt`](requirements.txt). Transformers is pinned to **5.25.1**, with matching PyTorch, Accelerate,
+PEFT, TRL and Datasets versions. On Linux, the pinned PyTorch wheels require glibc 2.28 or newer.
+Training and full-model evaluation require a suitable CUDA environment.
 
 To install all the required packages along with their dependencies, run
 
 ```sh
-pip install -r requirements.txt
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip check
 ```
+
+For the original Transformers 4.44 code and dependency constraints, follow
+[the paper reproduction instructions](docs/reproduction.md). Use a separate checkout and environment for that
+legacy version, which has known security vulnerabilities.
+
+The upgrade includes CPU-only regression tests that do not download model weights:
+
+```sh
+HF_HUB_OFFLINE=1 python -m unittest discover -s tests -v
+```
+
+These tests cover tiny scoring models, checkpoint loading, backward passes, generation and MARA candidate cache
+isolation. Full 7B-model training, GPU memory use and comparisons with the paper's results still require validation
+on CUDA hardware before the upgrade is considered ready for release.
 
 ## Quickstart
 

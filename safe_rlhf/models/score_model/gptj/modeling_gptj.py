@@ -15,34 +15,14 @@
 
 from __future__ import annotations
 
-import warnings
 from typing import Any
 
 import torch
 from transformers import GPTJModel, GPTJPreTrainedModel, PretrainedConfig, PreTrainedModel
-from transformers.models.gptj.modeling_gptj import (
-    _CONFIG_FOR_DOC,
-    DEPARALLELIZE_DOCSTRING,
-    GPTJ_INPUTS_DOCSTRING,
-    GPTJ_START_DOCSTRING,
-    PARALLELIZE_DOCSTRING,
-)
-from transformers.utils.doc import (
-    add_start_docstrings,
-    add_start_docstrings_to_model_forward,
-    replace_return_docstrings,
-)
-from transformers.utils.model_parallel_utils import assert_device_map, get_device_map
 
 from safe_rlhf.models.score_model import ScoreModelMixin, ScoreModelOutput
 
 
-@add_start_docstrings(
-    """
-    The GPT-J Model transformer with a score head on top.
-    """,
-    GPTJ_START_DOCSTRING,
-)
 class GPTJForScore(ScoreModelMixin, GPTJPreTrainedModel):
     def __init__(self, config: PretrainedConfig, **kwargs: Any) -> None:
         super().__init__(config)
@@ -54,42 +34,6 @@ class GPTJForScore(ScoreModelMixin, GPTJPreTrainedModel):
         # Initialize weights and apply final processing
         self.post_init()
 
-        self.device_map: dict[Any, Any]
-        self.model_parallel: bool
-
-    @add_start_docstrings(PARALLELIZE_DOCSTRING)
-    def parallelize(self, device_map: str | None = None) -> None:
-        warnings.warn(
-            '`GPTJForCausalLM.parallelize` is deprecated and will be removed in v5 of Transformers, you should load'
-            " your model with `device_map='balanced'` in the call to `from_pretrained`. You can also provide your own"
-            " `device_map` but it needs to be a dictionary module_name to device, so for instance {'transformer.h.0':"
-            " 0, 'transformer.h.1': 1, ...}",
-            FutureWarning,
-            stacklevel=1,
-        )
-        self.device_map = (
-            get_device_map(len(self.transformer.h), range(torch.cuda.device_count()))
-            if device_map is None
-            else device_map
-        )
-        assert_device_map(self.device_map, len(self.transformer.h))
-        self.transformer.parallelize(self.device_map)
-        self.score_head = self.score_head.to(self.transformer.first_device)
-        self.model_parallel = True
-
-    @add_start_docstrings(DEPARALLELIZE_DOCSTRING)
-    def deparallelize(self) -> None:
-        warnings.warn(
-            'Like `parallelize`, `deparallelize` is deprecated and will be removed in v5 of Transformers.',
-            FutureWarning,
-            stacklevel=1,
-        )
-        self.transformer.deparallelize()
-        self.transformer = self.transformer.to('cpu')
-        self.score_head = self.score_head.to('cpu')
-        self.model_parallel = False
-        torch.cuda.empty_cache()
-
     def get_output_embeddings(self) -> None:
         return None
 
@@ -99,10 +43,6 @@ class GPTJForScore(ScoreModelMixin, GPTJPreTrainedModel):
     def get_decoder(self) -> PreTrainedModel:
         return self.transformer
 
-    @add_start_docstrings_to_model_forward(
-        GPTJ_INPUTS_DOCSTRING.format('batch_size, sequence_length'),
-    )
-    @replace_return_docstrings(output_type=ScoreModelOutput, config_class=_CONFIG_FOR_DOC)
     def forward(  # pylint: disable=too-many-arguments
         self,
         input_ids: torch.LongTensor | None = None,
@@ -155,11 +95,6 @@ class GPTJForScore(ScoreModelMixin, GPTJPreTrainedModel):
             return_dict=True,
         )
         last_hidden_state = outputs.last_hidden_state  # size = (B, L, E)
-
-        # Set device for model parallelism
-        if self.model_parallel:
-            torch.cuda.set_device(self.transformer.first_device)
-            last_hidden_state = last_hidden_state.to(self.lm_head.weight.device)
 
         return self.get_scores(
             last_hidden_state,

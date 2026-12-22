@@ -20,8 +20,6 @@ from typing import Any
 import torch
 import torch.nn as nn
 from transformers import MistralModel, MistralPreTrainedModel, PretrainedConfig, PreTrainedModel
-from transformers.models.mistral.modeling_mistral import _CONFIG_FOR_DOC, MISTRAL_INPUTS_DOCSTRING
-from transformers.utils.doc import add_start_docstrings_to_model_forward, replace_return_docstrings
 
 from safe_rlhf.models.score_model import ScoreModelMixin, ScoreModelOutput
 
@@ -52,8 +50,6 @@ class MistralForScore(ScoreModelMixin, MistralPreTrainedModel):
     def get_decoder(self) -> PreTrainedModel:
         return self.model
 
-    @add_start_docstrings_to_model_forward(MISTRAL_INPUTS_DOCSTRING)
-    @replace_return_docstrings(output_type=ScoreModelOutput, config_class=_CONFIG_FOR_DOC)
     def forward(  # pylint: disable=too-many-arguments
         self,
         input_ids: torch.LongTensor | None = None,

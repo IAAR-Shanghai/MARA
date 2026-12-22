@@ -20,8 +20,6 @@ from typing import Any
 import torch
 import torch.nn as nn
 from transformers import PhiModel, PhiPreTrainedModel, PretrainedConfig, PreTrainedModel
-from transformers.models.phi.modeling_phi import _CONFIG_FOR_DOC, PHI_INPUTS_DOCSTRING
-from transformers.utils.doc import add_start_docstrings_to_model_forward, replace_return_docstrings
 
 from safe_rlhf.models.score_model import ScoreModelMixin, ScoreModelOutput
 
@@ -52,8 +50,6 @@ class PhiForScore(ScoreModelMixin, PhiPreTrainedModel):
     def get_decoder(self) -> PreTrainedModel:
         return self.model
 
-    @add_start_docstrings_to_model_forward(PHI_INPUTS_DOCSTRING)
-    @replace_return_docstrings(output_type=ScoreModelOutput, config_class=_CONFIG_FOR_DOC)
     def forward(  # pylint: disable=too-many-arguments
         self,
         input_ids: torch.LongTensor | None = None,
