@@ -19,27 +19,10 @@ from typing import Any
 
 import torch
 from transformers import GPTNeoModel, GPTNeoPreTrainedModel, PretrainedConfig, PreTrainedModel
-from transformers.models.gpt_neo.modeling_gpt_neo import (
-    _CONFIG_FOR_DOC,
-    GPT_NEO_INPUTS_DOCSTRING,
-    GPT_NEO_START_DOCSTRING,
-)
-from transformers.utils.doc import (
-    add_start_docstrings,
-    add_start_docstrings_to_model_forward,
-    replace_return_docstrings,
-)
 
 from safe_rlhf.models.score_model import ScoreModelMixin, ScoreModelOutput
 
 
-@add_start_docstrings(
-    """
-    The GPT Neo Model transformer with a language modeling head on top (linear layer with weights tied to the input
-    embeddings).
-    """,
-    GPT_NEO_START_DOCSTRING,
-)
 class GPTNeoForScore(ScoreModelMixin, GPTNeoPreTrainedModel):
     def __init__(self, config: PretrainedConfig, **kwargs: Any) -> None:
         super().__init__(config)
@@ -60,8 +43,6 @@ class GPTNeoForScore(ScoreModelMixin, GPTNeoPreTrainedModel):
     def get_decoder(self) -> PreTrainedModel:
         return self.transformer
 
-    @add_start_docstrings_to_model_forward(GPT_NEO_INPUTS_DOCSTRING)
-    @replace_return_docstrings(output_type=ScoreModelOutput, config_class=_CONFIG_FOR_DOC)
     def forward(  # pylint: disable=too-many-arguments
         self,
         input_ids: torch.LongTensor | None = None,

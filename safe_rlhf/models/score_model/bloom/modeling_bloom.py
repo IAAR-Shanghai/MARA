@@ -20,8 +20,6 @@ from typing import Any
 
 import torch
 from transformers import BloomModel, BloomPreTrainedModel, PretrainedConfig, PreTrainedModel
-from transformers.models.bloom.modeling_bloom import _CONFIG_FOR_DOC, BLOOM_INPUTS_DOCSTRING
-from transformers.utils.doc import add_start_docstrings_to_model_forward, replace_return_docstrings
 
 from safe_rlhf.models.score_model import ScoreModelMixin, ScoreModelOutput
 
@@ -46,8 +44,6 @@ class BloomForScore(ScoreModelMixin, BloomPreTrainedModel):
     def get_decoder(self) -> PreTrainedModel:
         return self.transformer
 
-    @add_start_docstrings_to_model_forward(BLOOM_INPUTS_DOCSTRING)
-    @replace_return_docstrings(output_type=ScoreModelOutput, config_class=_CONFIG_FOR_DOC)
     def forward(  # pylint: disable=too-many-arguments
         self,
         input_ids: torch.LongTensor | None = None,

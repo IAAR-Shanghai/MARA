@@ -192,7 +192,7 @@ class TextGenEnv():
         new_outputs = self.policy_model(input_ids=new_token_id,
                                         attention_mask=attention_mask.to(self.policy_model_device),
                                         position_ids=position_id,
-                                        past_key_values=past_key_values,
+                                        cache=past_key_values,
                                         output_hidden_states=True)
         new_input_ids = torch.cat((pre_input_ids, new_token_id), dim=-1)
         return new_input_ids, new_outputs
@@ -227,7 +227,7 @@ class TextGenEnv():
                 return end_of_generate, self.curr_new_token_ids_list, self.curr_new_token_logprobs_list, self.curr_new_outputs_list
             else:
                 pre_input_ids, last_outputs = self.one_step_transfer(pre_input_ids,
-                                                                     past_key_values=last_outputs.past_key_values,
+                                                                     past_key_values=last_outputs.cache,
                                                                      new_token_id=torch.LongTensor(
                                                                          [[chosen_indices[0]]]))
                 self.curr_input_ids = pre_input_ids
@@ -251,7 +251,7 @@ class TextGenEnv():
             curr_next_output = self.policy_model(input_ids=new_token_id.to(self.policy_model_device),
                                                  attention_mask=attention_mask.to(self.policy_model_device),
                                                  position_ids=position_id.to(self.policy_model_device),
-                                                 past_key_values=last_outputs.past_key_values,
+                                                 cache=copy.deepcopy(last_outputs.cache),
                                                  output_hidden_states=True)
             self.curr_new_outputs_list.append(curr_next_output)
         if self.args.reverse_choice:
@@ -267,7 +267,7 @@ class TextGenEnv():
             curr_next_output = self.policy_model(input_ids=new_token_id.to(self.policy_model_device),
                                                  attention_mask=attention_mask.to(self.policy_model_device),
                                                  position_ids=position_id.to(self.policy_model_device),
-                                                 past_key_values=last_outputs.past_key_values,
+                                                 cache=copy.deepcopy(last_outputs.cache),
                                                  output_hidden_states=True)
             self.next_new_outputs_list.append(curr_next_output)
         return end_of_generate, self.curr_new_token_ids_list, self.curr_new_token_logprobs_list, self.curr_new_outputs_list
@@ -301,7 +301,7 @@ class TextGenEnv():
                 return end_of_generate, self.curr_new_token_ids_list, self.curr_new_token_logprobs_list, self.curr_new_outputs_list
             else:
                 pre_input_ids, last_outputs = self.one_step_transfer(pre_input_ids,
-                                                                     past_key_values=last_outputs.past_key_values,
+                                                                     past_key_values=last_outputs.cache,
                                                                      new_token_id=torch.LongTensor(
                                                                          [[chosen_indices[0]]]))
                 self.curr_input_ids = pre_input_ids
@@ -324,7 +324,7 @@ class TextGenEnv():
             curr_next_output = self.policy_model(input_ids=new_token_id.to(self.policy_model_device),
                                                  attention_mask=attention_mask.to(self.policy_model_device),
                                                  position_ids=position_id.to(self.policy_model_device),
-                                                 past_key_values=last_outputs.past_key_values,
+                                                 cache=copy.deepcopy(last_outputs.cache),
                                                  output_hidden_states=True)
             self.curr_new_outputs_list.append(curr_next_output)
         # top1 token放在最后一个
@@ -334,7 +334,7 @@ class TextGenEnv():
         curr_next_output = self.policy_model(input_ids=new_token_id.to(self.policy_model_device),
                                              attention_mask=attention_mask.to(self.policy_model_device),
                                              position_ids=position_id.to(self.policy_model_device),
-                                             past_key_values=last_outputs.past_key_values,
+                                             cache=copy.deepcopy(last_outputs.cache),
                                              output_hidden_states=True)
         self.curr_new_outputs_list.append(curr_next_output)
 
